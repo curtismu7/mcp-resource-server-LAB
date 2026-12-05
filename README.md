@@ -179,6 +179,8 @@ only the host side moves. Then use that port in the `curl` checks below.
 
 ## Verify it's running
 
+Open http://localhost:7844/ in a browser for the status page: the vertical, how tokens are checked, the endpoints, the tools and the curl to start with. Or from a terminal:
+
     curl -s http://localhost:7844/api/health
     curl -s http://localhost:7844/health
     curl -s http://localhost:7844/.well-known/oauth-protected-resource

@@ -29,6 +29,8 @@ COPY --from=builder /app/dist ./dist
 # VERTICAL at runtime; its seed is applied at startup only when the tables in
 # /app/data/<VERTICAL>.db are empty, so a restart never clobbers edits.
 COPY verticals/ ./verticals/
+# The shared stylesheet the status page at / inlines (vendored, pinned in ui/standalone-ui.sha256).
+COPY ui/ ./ui/
 
 EXPOSE 8081
 

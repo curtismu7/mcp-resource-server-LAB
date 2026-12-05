@@ -1,14 +1,14 @@
 # Talk track: MCP resource server LAB
 
-Each `##` heading is one presenter step. This is a headless Tool-tier app — an MCP server, no UI — so this track is a demo over the wire: terminal and MCP Inspector steps with the curl to type and what to say.
+Each `##` heading is one presenter step. This is a Tool-tier app — an MCP server whose only page is a read-only status page at `/` — so this track is a demo over the wire: terminal and MCP Inspector steps with the curl to type and what to say.
 
-## No UI, by design
+## An API, with a status page
 
-Open with the shape of the thing: this is a config-driven MCP resource server — tools, data, resources and prompts come from `verticals/<name>/` config files, answered from a bundled SQLite database. No backend, no frontend; you demo it with an MCP client or curl.
+Open with the shape of the thing: this is a config-driven MCP resource server — tools, data, resources and prompts come from `verticals/<name>/` config files, answered from a bundled SQLite database. You demo it with an MCP client or curl. The shelf's Open shows a read-only status page at `/`: the vertical, how tokens are checked (Mock: signature not checked; Real: verified against your PingOne keys), the endpoints, the tools and the curl to start with.
 
 ## Show it is up
 
-`curl -s http://localhost:8081/api/health` — the `demo-health/1` response. Then `curl -s http://localhost:8081/.well-known/oauth-protected-resource`: the server advertises itself, its scopes (`banking:read` by default, derived from the tool catalog) and its authorization server. Say that the metadata is generated, so it can never drift from the tools.
+`curl -s http://localhost:7844/api/health` — the `demo-health/1` response. Then `curl -s http://localhost:7844/.well-known/oauth-protected-resource`: the server advertises itself, its scopes (`banking:read` by default, derived from the tool catalog) and its authorization server. Say that the metadata is generated, so it can never drift from the tools.
 
 ## Get a token
 
@@ -16,7 +16,7 @@ For a quick offline demo (`STRICT_AUTH=false` default), mint a hand-made JWT wit
 
 ## Connect the MCP Inspector
 
-Run `npx @modelcontextprotocol/inspector`, set Transport to Streamable HTTP, URL `http://localhost:8081/mcp`, and add the `Authorization: Bearer <token>` header before connecting. This is the most reliable client because it lets you set a manual header.
+Run `npx @modelcontextprotocol/inspector`, set Transport to Streamable HTTP, URL `http://localhost:7844/mcp`, and add the `Authorization: Bearer <token>` header before connecting. This is the most reliable client because it lets you set a manual header.
 
 ## List the tools
 
@@ -36,7 +36,7 @@ Stop, set `VERTICAL=healthcare`, `docker compose up --build` again. Same port, s
 
 ## Wire a real MCP client
 
-Show the static config for Claude Desktop / Cursor / Windsurf pointing at `http://localhost:8081/mcp`. Explain the difference: those clients carry no static token, so they read the protected-resource metadata, find your PingOne environment, and prompt a sign-in — which needs a PingOne-side OAuth client for that app.
+Show the static config for Claude Desktop / Cursor / Windsurf pointing at `http://localhost:7844/mcp`. Explain the difference: those clients carry no static token, so they read the protected-resource metadata, find your PingOne environment, and prompt a sign-in — which needs a PingOne-side OAuth client for that app.
 
 ## Reset
 
