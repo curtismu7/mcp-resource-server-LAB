@@ -1,11 +1,12 @@
 # CLAUDE.md: MCP resource server LAB
 
-Tier: Tool. A config-driven MCP resource server: tools, data, resources and prompts come from `verticals/<name>/{vertical.json,schema.sql,seed.json}`, answered from a bundled SQLite database. Repo: https://github.com/ping-sandbox/mcp-resource-server-LAB. Read `README.md` first; the rulebook is `~/Development/STANDALONE-RULES.md` (skill `standalone-demo`).
+Tier: Tool. A config-driven MCP resource server: tools, data, resources and prompts come from `verticals/<name>/{vertical.json,schema.sql,seed.json}`, answered from a bundled SQLite database. Repo: https://github.com/curtismu7/mcp-resource-server-LAB. Read `README.md` first; the rulebook is `~/Development/STANDALONE-RULES.md` (skill `standalone-demo`).
 
 ## Run and test
 - Needs Node 26 or newer. `npm ci`, `npm run build`, `npm run doctor`, `npm start` (binds `127.0.0.1:7844`). Docker: `docker compose up --build -d` publishes `127.0.0.1:${HOST_PORT:-7844}` only.
 - `npm test` = jest (all verticals' tools, HTTP MCP, helm render) plus `node --test` for the forbidden-strings gate, the doctor and the compose file. `npm run typecheck`. Run suites on the Air (`air-test`), not on this Mac.
 - `GET /api/health` answers `demo-health/1` for the shelf; `GET /health` is the older status.
+- `GET /` is a read-only status page (`src/landingPage.ts`): no script, no controls, never a setting's value. It inlines the vendored `ui/standalone-ui.css`; never edit that copy, re-vendor it from `AI-DEMO-Standalone/shared/` and update `ui/standalone-ui.sha256`. Rules 19 and 22 are waived for it (`docs/rule-19-waiver.md`, owner 2026-12-05); adding a control ends the waiver.
 
 ## Rules that bite
 - Loopback by default: `HOST` defaults to `127.0.0.1`. Only the Docker image sets `HOST=0.0.0.0`, and compose publishes on 127.0.0.1. Do not widen either.

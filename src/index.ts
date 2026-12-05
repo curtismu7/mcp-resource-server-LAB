@@ -17,6 +17,7 @@
  *   GET  /.well-known/oauth-protected-resource  — RFC 9728 metadata
  *   GET  /health
  *   GET  /api/health                            — demo-health/1 (shelf status light)
+ *   GET  /                                      — read-only status page (src/landingPage.ts)
  *   POST /mcp                                   — MCP JSON-RPC (for PingGateway,
  *                                                 which has no WS listener)
  *
@@ -46,6 +47,7 @@ import { isValidLogLevel, emitLogMessage, LoggingState } from './mcpLogging';
 import { buildDiscoverResult, SUPPORTED_PROTOCOL_VERSIONS } from './serverDiscover';
 import { extractRequestedProtocolVersion, buildUnsupportedProtocolVersionError } from './modernNegotiation';
 import { emitHop } from './transactionHop';
+import { authMode, LANDING_HEADERS, renderLanding } from './landingPage';
 
 // MCP Prompts capability — templates come from the active vertical's
 // vertical.json (prompts[]); {{arg}} placeholders are filled from
@@ -127,6 +129,23 @@ function resourceMetadataUrl(req: IncomingMessage): string {
 
 function handleHttp(req: IncomingMessage, res: ServerResponse): void {
   const url = req.url || '/';
+
+  // A browser at the root gets a read-only status page (src/landingPage.ts). Without it the shelf's
+  // Open landed on a blank 404 and the lab-proxy down page never reloaded into the lab.
+  if (url.split('?')[0] === '/' && (req.method === 'GET' || req.method === 'HEAD')) {
+    const html = renderLanding({
+      verticalName: VERTICAL.name,
+      resourceName: RESOURCE_NAME,
+      resourceUri: RESOURCE_URI,
+      tools: ALL_TOOLS,
+      resources: RESOURCE_CATALOG,
+      prompts: PROMPTS,
+      mode: authMode(),
+    });
+    res.writeHead(200, { ...LANDING_HEADERS, 'Content-Length': Buffer.byteLength(html) });
+    res.end(req.method === 'HEAD' ? undefined : html);
+    return;
+  }
 
   if (url === '/.well-known/oauth-protected-resource' && req.method === 'GET') {
     const asList = PINGONE_ENV_ID
